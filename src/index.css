@@ -4,15 +4,18 @@
   --ink: #3a2418;
   --ink-soft: #7a5c44;
   --ink-faint: #a8896e;
-  --coral: #e8734a;
-  --coral-deep: #a84f30;
+  --coral: #cf8a62;
+  --clay: #9c5a40;
+  --coral-deep: #a3573a;
   --coral-wash: #fdf0e8;
-  --mustard: #fdd061;
-  --mustard-deep: #d9a828;
+  --mustard: #f2c86b;
+  --mustard-deep: #c99a3a;
   --plum: #c65a8a;
   --pine: #2f6f3d;
   --pine-wash: #eaf3ea;
   --dashes: #c9a876;
+  --card-edge: #6b4d3a;
+  --danger: #b3261e;
 
   --gradient-sunset: linear-gradient(135deg, var(--coral) 0%, var(--mustard) 100%);
   --gradient-dusk: linear-gradient(135deg, var(--plum) 0%, var(--coral) 55%, var(--mustard) 100%);
@@ -35,6 +38,7 @@
   --radius-lg: 26px;
   --radius-xl: 32px;
   --radius-pill: 999px;
+  --radius-btn: 14px;
 
   /* Soft, layered, color-tinted elevation — the modern replacement for a
      flat offset shadow. Tint follows the surface it's cast from. */
@@ -108,13 +112,6 @@ a {
   color: inherit;
 }
 
-.gradient-text {
-  background: var(--gradient-dusk);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
 input,
 textarea,
 select,
@@ -125,26 +122,24 @@ button {
 
 button {
   cursor: pointer;
-  border: none;
-  border-radius: var(--radius-pill);
-  padding: 0.75rem 1.3rem;
+  border: 1px solid rgba(58, 36, 24, 0.14);
+  border-radius: var(--radius-btn);
+  padding: 0.7rem 1.15rem;
   min-height: 46px;
   background: var(--paper-card);
   color: var(--ink);
   font-weight: 700;
-  box-shadow: var(--shadow-soft);
-  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out),
+  box-shadow: 0 1px 1px rgba(58, 36, 24, 0.06), 0 2px 6px rgba(58, 36, 24, 0.06);
+  transition: transform var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out),
     opacity var(--dur-fast) linear;
 }
 
 button:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-soft-lg);
+  background: #fffdf6;
 }
 
 button:active:not(:disabled) {
-  transform: translateY(0);
-  box-shadow: var(--shadow-soft);
+  transform: scale(0.97);
 }
 
 button:disabled {
@@ -152,21 +147,22 @@ button:disabled {
   cursor: not-allowed;
 }
 
+/* The one action a screen is for. Solid coral-deep, not the sunset gradient:
+   cream text on the gradient was 2.8:1 at the coral end and 1.4:1 at the
+   mustard end. On coral-deep it is 5.2:1. */
 button.primary {
-  background: var(--gradient-sunset);
+  background: var(--coral-deep);
+  border-color: transparent;
   color: var(--paper-card);
   width: 100%;
-  padding: 1.05rem;
+  padding: 0.95rem;
   font-size: 1.05rem;
-  box-shadow: var(--shadow-glow-coral);
+  font-weight: 800;
+  box-shadow: 0 1px 1px rgba(58, 36, 24, 0.1), 0 6px 14px -6px rgba(168, 79, 48, 0.5);
 }
 
 button.primary:hover:not(:disabled) {
-  box-shadow: 0 14px 30px -8px rgba(232, 115, 74, 0.65);
-}
-
-button.primary:active:not(:disabled) {
-  box-shadow: var(--shadow-glow-coral);
+  background: #974528;
 }
 
 /* Low-emphasis action — text-weight button with no card chrome, for things
@@ -174,26 +170,30 @@ button.primary:active:not(:disabled) {
    page's primary action. */
 button.ghost {
   background: none;
+  border-color: transparent;
   box-shadow: none;
   color: var(--ink-soft);
   padding: 0.4rem 0.6rem;
-  min-height: auto;
+  min-height: 40px;
   border-radius: var(--radius-sm);
 }
 
 button.ghost:hover:not(:disabled) {
-  transform: none;
   color: var(--ink);
-  box-shadow: none;
   background: rgba(58, 36, 24, 0.06);
 }
 
-button.ghost:active:not(:disabled) {
-  transform: none;
-  box-shadow: none;
+/* Destructive: plain red text, kept apart from the action it sits near. */
+button.danger {
+  color: var(--danger);
 }
 
-input,
+button.danger:hover:not(:disabled) {
+  color: var(--danger);
+  background: rgba(179, 38, 30, 0.08);
+}
+
+input:where(:not([type='checkbox'], [type='radio'])),
 textarea {
   background: rgba(253, 248, 236, 0.65);
   border: 1.5px solid rgba(201, 168, 118, 0.55);
@@ -216,7 +216,7 @@ textarea {
   resize: vertical;
 }
 
-input:focus,
+input:where(:not([type='checkbox'], [type='radio'])):focus,
 textarea:focus {
   border-color: var(--coral);
   box-shadow: 0 0 0 4px var(--coral-wash);

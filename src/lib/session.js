@@ -111,7 +111,7 @@ export function subscribeEvents(code, cb) {
 // everyone else's draws from the shared deck.
 export async function logEvent(code, { uid, name, eventId, eventLabel, drink, points }) {
   const upperCode = code.toUpperCase()
-  await addDoc(collection(db, 'sessions', upperCode, 'events'), {
+  const ref = await addDoc(collection(db, 'sessions', upperCode, 'events'), {
     uid,
     name,
     eventId,
@@ -125,12 +125,13 @@ export async function logEvent(code, { uid, name, eventId, eventLabel, drink, po
     drinkUnits: increment(drink.amount),
     pendingMultiplier: 1,
   })
+  return ref.id
 }
 
 // Arms a multiplier card for the tapping player's *next* scored event only.
 export async function armMultiplier(code, { uid, name, eventId, eventLabel, factor }) {
   const upperCode = code.toUpperCase()
-  await addDoc(collection(db, 'sessions', upperCode, 'events'), {
+  const ref = await addDoc(collection(db, 'sessions', upperCode, 'events'), {
     uid,
     name,
     eventId,
@@ -141,6 +142,64 @@ export async function armMultiplier(code, { uid, name, eventId, eventLabel, fact
   await updateDoc(doc(db, 'sessions', upperCode, 'players', uid), {
     pendingMultiplier: factor,
   })
+  return ref.id
+}
+
+// Takes back the last card this player played: the logged event goes, the
+// score and drinks come off, an armed multiplier goes back to what it was,
+// the played card returns to its slot and the card drawn in its place goes
+// back on top of the shared stock. One transaction, so a draw by someone
+// else in between can't hand the same card to two people.
+// `play` is { index, playedCard, drawnCard, eventDocId, name, points, drinkAmount, prevMultiplier }.
+export async function undoPlay(code, uid, play) {
+  const upperCode = code.toUpperCase()
+  const sessionRef = doc(db, 'sessions', upperCode)
+  const playerRef = doc(db, 'sessions', upperCode, 'players', uid)
+  await runTransaction(db, async (tx) => {
+    const [sessionSnap, playerSnap] = await Promise.all([tx.get(sessionRef), tx.get(playerRef)])
+    const session = sessionSnap.data() || {}
+    const player = playerSnap.data() || {}
+    const hand = [...(player.hand || [])]
+    const notPlayed = (c) => c.id !== play.playedCard.id
+    let stock = (session.stock || []).filter(notPlayed)
+    const discard = (session.discard || []).filter(notPlayed)
+    const slot = play.drawnCard ? hand.findIndex((c) => c.id === play.drawnCard.id) : -1
+    if (slot >= 0) {
+      hand.splice(slot, 1, play.playedCard)
+      stock = [play.drawnCard, ...stock]
+    } else {
+      hand.splice(Math.min(play.index, hand.length), 0, play.playedCard)
+    }
+    tx.update(sessionRef, { stock, discard })
+    tx.update(playerRef, {
+      hand,
+      score: increment(-(play.points || 0)),
+      drinkUnits: increment(-(play.drinkAmount || 0)),
+      pendingMultiplier: play.prevMultiplier || 1,
+    })
+  })
+  // Events can't be edited and only the host may delete them, so the undo is
+  // its own event that cancels the earlier one (the activity feed hides both).
+  if (play.eventDocId) {
+    await addDoc(collection(db, 'sessions', upperCode, 'events'), {
+      uid,
+      name: play.name,
+      undoes: play.eventDocId,
+      timestamp: serverTimestamp(),
+    })
+  }
+}
+
+// The feed as players should see it: undone plays and the undo markers removed.
+export function visibleEvents(events) {
+  const undone = new Set(events.filter((e) => e.undoes).map((e) => e.undoes))
+  return events.filter((e) => !e.undoes && !undone.has(e.id))
+}
+
+// Everyone in a game, highest score first — for "who won" summaries.
+export async function getPlayers(code) {
+  const snap = await getDocs(collection(db, 'sessions', code.toUpperCase(), 'players'))
+  return snap.docs.map((d) => d.data()).sort((a, b) => (b.score || 0) - (a.score || 0))
 }
 
 // Deals a player's hand by drawing `handSize` cards off the session's one
