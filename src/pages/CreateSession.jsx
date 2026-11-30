@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate, Link, useSearchParams } from 'react-router-dom'
 import { Backpack, PlusCircle, SlidersHorizontal, Printer } from 'lucide-react'
 import { MODIFIERS } from '../data/modes'
 import { useAuth } from '../context/AuthContext'
@@ -8,6 +8,8 @@ import { subscribePacks, subscribeExpansions } from '../lib/decks'
 import { resolvePackIcon } from '../lib/packIcon'
 import { buildDeckInstances, shuffle } from '../lib/cardGame'
 import CardIcon from '../components/CardIcon'
+import { subscribeMyGroups } from '../lib/friends'
+import { sendInvites } from '../lib/invites'
 
 function toggleId(list, id) {
   return list.includes(id) ? list.filter((x) => x !== id) : [...list, id]
@@ -22,17 +24,28 @@ export default function CreateSession() {
   const [expansionIds, setExpansionIds] = useState([])
   const [modifierIds, setModifierIds] = useState([])
   const [creating, setCreating] = useState(false)
+  const [params] = useSearchParams()
+  const groupId = params.get('group')
+  const [group, setGroup] = useState(null)
+
+  // Quick start from a saved group: invite that crew as soon as the game exists.
+  useEffect(() => {
+    if (!groupId || !user) return
+    return subscribeMyGroups(user.uid, (groups) => setGroup(groups.find((g) => g.id === groupId) || null))
+  }, [groupId, user])
 
   useEffect(() => {
     const unsub1 = subscribePacks((list) => {
       setPacks(list)
-      setPackId((current) => current ?? list[0]?.id ?? null)
+      const wanted = params.get('pack')
+      setPackId((current) => current ?? (list.some((p) => p.id === wanted) ? wanted : list[0]?.id) ?? null)
     })
     const unsub2 = subscribeExpansions(setExpansions)
     return () => {
       unsub1()
       unsub2()
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   async function handleCreate() {
@@ -55,15 +68,36 @@ export default function CreateSession() {
         hostName: profile?.username || 'Host',
         stock,
       })
+      const crew = (group?.members || []).filter((uid) => uid !== user.uid)
+      if (crew.length > 0) {
+        await sendInvites(code, {
+          fromUid: user.uid,
+          fromName: profile?.username || 'A friend',
+          packName: pack?.name,
+          toUids: crew,
+        }).catch((err) => console.error('Failed to invite group', err))
+      }
       navigate(`/session/${code}`)
     } finally {
       setCreating(false)
     }
   }
 
+  const chosenPack = packs.find((p) => p.id === packId)
+  const chosenNames = [
+    chosenPack?.name,
+    ...expansions.filter((e) => expansionIds.includes(e.id)).map((e) => e.name),
+  ].filter(Boolean)
+  const startLabel = chosenNames.length ? `Start ${chosenNames.join(' + ')}` : 'Start game'
+
   return (
     <div className="page">
       <h1>Start a game</h1>
+      {group && (
+        <p className="group-note">
+          Playing with <strong>{group.name}</strong>. They&rsquo;ll get an invite when the game starts.
+        </p>
+      )}
 
       {packs.length === 0 && (
         <section className="card">
@@ -158,9 +192,11 @@ export default function CreateSession() {
         </div>
       </section>
 
-      <button className="primary" onClick={handleCreate} disabled={creating || !packId}>
-        {creating ? 'Creating...' : 'Create game & get link'}
-      </button>
+      <div className="sticky-cta">
+        <button className="primary" onClick={handleCreate} disabled={creating || !packId}>
+          {creating ? 'Creating...' : startLabel}
+        </button>
+      </div>
     </div>
   )
 }

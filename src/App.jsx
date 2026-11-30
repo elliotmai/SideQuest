@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Link, useLocation, useNavigate } from 'react-router-dom'
-import { Home as HomeIcon, Dices, NotebookText, Users } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Home as HomeIcon, Dices, Layers, NotebookText, Users } from 'lucide-react'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import Home from './pages/Home'
 import SignIn from './pages/SignIn'
@@ -13,12 +14,22 @@ import Print from './pages/Print'
 import RoadBackdrop from './components/RoadBackdrop'
 import Loading from './components/Loading'
 import Footer from './components/Footer'
+import { subscribeMySessions } from './lib/session'
 import './App.css'
 
 function Shell({ children }) {
-  const { loading, user, profile } = useAuth()
+  const { loading, user } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
+  const [liveCode, setLiveCode] = useState(null)
+
+  // The middle tab opens the game you're in, when you're in one.
+  useEffect(() => {
+    if (!user) return
+    return subscribeMySessions(user.uid, (sessions) => {
+      setLiveCode(sessions.find((s) => s.active !== false)?.code || null)
+    })
+  }, [user])
 
   // Prefer the actual previous page (browser back); only fall back to Home
   // when there's no in-app history to go back to (e.g. a shared link opened
@@ -41,50 +52,56 @@ function Shell({ children }) {
   if (!user) {
     return <SignIn />
   }
-  const isPrint = location.pathname.startsWith('/print')
+  const path = location.pathname
+  const isPrint = path.startsWith('/print')
+  const isGame = path.startsWith('/session/')
+  const isTabRoot = ['/', '/create', '/history', '/friends'].includes(path)
+  const gameTo = liveCode ? `/session/${liveCode}` : '/create'
 
   return (
     <>
-      <nav className="topnav">
-        {location.pathname !== '/' && (
-          <button type="button" onClick={goBack} className="topnav-home-link">
-            &larr; Back
-          </button>
-        )}
-        <Link to="/" className="topnav-brand">
-          Side Quest
-        </Link>
-        {profile?.isAdmin && (
-          <Link to="/admin" className="topnav-admin-link">
-            Admin
+      {/* Home has its own header and the game screen has its own bar. */}
+      {path !== '/' && !isGame && (
+        <nav className="topnav">
+          {!isTabRoot && (
+            <button type="button" onClick={goBack} className="topnav-home-link">
+              &larr; Back
+            </button>
+          )}
+          <Link to="/" className="topnav-brand">
+            Side Quest
           </Link>
-        )}
-      </nav>
+        </nav>
+      )}
       {children}
       {!isPrint && <Footer />}
       {!isPrint && (
         <nav className="bottom-nav no-print">
-          <Link to="/" className={`bottom-nav-item ${location.pathname === '/' ? 'active' : ''}`}>
+          <Link to="/" className={`bottom-nav-item ${path === '/' ? 'active' : ''}`}>
             <HomeIcon className="bottom-nav-icon" size={19} strokeWidth={2.25} />
             <span>Home</span>
           </Link>
           <Link
-            to="/create"
-            className={`bottom-nav-item ${location.pathname.startsWith('/create') ? 'active' : ''}`}
+            to={gameTo}
+            className={`bottom-nav-item ${isGame || (!liveCode && path.startsWith('/create')) ? 'active' : ''}`}
           >
-            <Dices className="bottom-nav-icon" size={19} strokeWidth={2.25} />
-            <span>Play</span>
+            {liveCode ? (
+              <Layers className="bottom-nav-icon" size={19} strokeWidth={2.25} />
+            ) : (
+              <Dices className="bottom-nav-icon" size={19} strokeWidth={2.25} />
+            )}
+            <span>{liveCode ? 'Game' : 'Play'}</span>
           </Link>
           <Link
             to="/history"
-            className={`bottom-nav-item ${location.pathname.startsWith('/history') ? 'active' : ''}`}
+            className={`bottom-nav-item ${path.startsWith('/history') ? 'active' : ''}`}
           >
             <NotebookText className="bottom-nav-icon" size={19} strokeWidth={2.25} />
             <span>History</span>
           </Link>
           <Link
             to="/friends"
-            className={`bottom-nav-item ${location.pathname.startsWith('/friends') ? 'active' : ''}`}
+            className={`bottom-nav-item ${path.startsWith('/friends') ? 'active' : ''}`}
           >
             <Users className="bottom-nav-icon" size={19} strokeWidth={2.25} />
             <span>Friends</span>

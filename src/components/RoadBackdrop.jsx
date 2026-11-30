@@ -8,8 +8,8 @@ export default function RoadBackdrop() {
       <div className="bg-sky" />
       <div className="bg-grain" />
       <svg viewBox="0 0 390 1400" preserveAspectRatio="xMidYMin slice" className="road-backdrop-svg">
-        <polygon points="188,240 202,240 340,1400 50,1400" fill="#2c1710" />
-        <line x1="195" y1="255" x2="195" y2="1400" stroke="#fdf8ec" strokeWidth="6" strokeDasharray="20 30" opacity="0.9" />
+        <polygon points="188,240 202,240 340,1400 50,1400" fill="#8a6450" opacity="0.55" />
+        <line x1="195" y1="255" x2="195" y2="1400" stroke="#fdf8ec" strokeWidth="6" strokeDasharray="20 30" opacity="0.6" />
       </svg>
     </div>
   )
