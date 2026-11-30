@@ -193,7 +193,7 @@ export default function CreateSession() {
       </section>
 
       <div className="sticky-cta">
-        <button className="primary" onClick={handleCreate} disabled={creating || !packId}>
+        <button className="primary" onClick={handleCreate} disabled={creating || !packId || (groupId && !group)}>
           {creating ? 'Creating...' : startLabel}
         </button>
       </div>

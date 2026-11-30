@@ -18,7 +18,11 @@ export default function JoinSession() {
   const [pack, setPack] = useState(null)
   const [players, setPlayers] = useState([])
   const [nameDraft, setNameDraft] = useState(profile?.username || '')
-  const [editingName, setEditingName] = useState(!profile?.username)
+  useEffect(() => {
+    if (profile?.username) setNameDraft((d) => d || profile.username)
+  }, [profile?.username])
+  const [wantsNameChange, setEditingName] = useState(false)
+  const editingName = wantsNameChange || !profile?.username
   const [joining, setJoining] = useState(false)
   const [joinError, setJoinError] = useState(null)
   const usernameStatus = useUsernameAvailability(nameDraft, profile?.username, user?.uid)

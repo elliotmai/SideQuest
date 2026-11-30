@@ -306,7 +306,7 @@ export default function SessionView() {
     try {
       await undoPlay(code, user.uid, lastPlay)
       setMyHand((hand) => {
-        if (!hand) return hand
+        if (!hand || hand.some((c) => c.id === lastPlay.playedCard.id)) return hand
         const next = [...hand]
         const slot = lastPlay.drawnCard ? next.findIndex((c) => c.id === lastPlay.drawnCard.id) : -1
         if (slot >= 0) next.splice(slot, 1, lastPlay.playedCard)

@@ -25,7 +25,10 @@ function Shell({ children }) {
 
   // The middle tab opens the game you're in, when you're in one.
   useEffect(() => {
-    if (!user) return
+    if (!user) {
+      setLiveCode(null)
+      return
+    }
     return subscribeMySessions(user.uid, (sessions) => {
       setLiveCode(sessions.find((s) => s.active !== false)?.code || null)
     })
