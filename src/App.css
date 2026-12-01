@@ -365,20 +365,17 @@ button.pack-tile:active:not(:disabled) {
 }
 
 .pack-tile.selected::after {
-  content: '✓';
+  /* Lucide check, in --coral-deep */
+  content: '';
   position: absolute;
   top: 0.6rem;
   right: 0.7rem;
   width: 1.1rem;
   height: 1.1rem;
   border-radius: 50%;
-  background: var(--paper-card);
-  color: var(--coral-deep);
-  font-size: 0.65rem;
-  font-weight: 900;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3573a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 0.7rem no-repeat,
+    var(--paper-card);
 }
 
 .pack-emoji {
