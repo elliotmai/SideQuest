@@ -80,6 +80,8 @@ function Shell({ children }) {
       {!isPrint && <Footer />}
       {!isPrint && (
         <nav className="bottom-nav no-print">
+          {/* Inside Hive: Hive's button is the first tab and Hive drops its own bar (hive-chrome.js, loaded in index.html). */}
+          <span data-hive-slot="tab" hidden className="bottom-nav-item" />
           <Link to="/" className={`bottom-nav-item ${path === '/' ? 'active' : ''}`}>
             <HomeIcon className="bottom-nav-icon" size={19} strokeWidth={2.25} />
             <span>Home</span>
