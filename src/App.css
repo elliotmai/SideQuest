@@ -2218,3 +2218,49 @@ button.ghost.on-backdrop {
     padding-left: 0;
   }
 }
+
+/* Inside Hive, Hive's sidebar is already on the left, so the rail becomes
+   Side Quest's single header: Hive button, the name, then the tabs. */
+@media (min-width: 1024px) {
+  html.in-frame body:has(.bottom-nav) #root {
+    padding-left: 0;
+    padding-top: 3.5rem;
+  }
+
+  html.in-frame .bottom-nav {
+    top: 0;
+    bottom: auto;
+    right: 0;
+    width: auto;
+    height: 3.5rem;
+    flex-direction: row;
+    align-items: center;
+    padding: 0 1.5rem;
+    border-right: none;
+    border-bottom: 1px solid var(--surface-border);
+  }
+
+  html.in-frame .bottom-nav::before {
+    padding: 0 1.5rem 0 0.25rem;
+    font-size: 1.2rem;
+  }
+
+  html.in-frame .bottom-nav [data-hive-slot] {
+    align-self: center;
+    margin: 0 0.5rem 0 0;
+  }
+
+  html.in-frame .bottom-nav-item {
+    min-height: 40px;
+    gap: 0.5rem;
+  }
+
+  html.in-frame .topnav,
+  html.in-frame .game-top {
+    top: 3.5rem;
+  }
+
+  html.in-frame .game-side {
+    top: 11rem;
+  }
+}
