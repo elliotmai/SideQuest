@@ -65,7 +65,7 @@ function Shell({ children }) {
     <>
       {/* Home has its own header and the game screen has its own bar. */}
       {path !== '/' && !isGame && (
-        <nav className="topnav">
+        <nav className={`topnav${isTabRoot ? ' topnav-tabroot' : ''}`}>
           {!isTabRoot && (
             <button type="button" onClick={goBack} className="topnav-home-link">
               &larr; Back

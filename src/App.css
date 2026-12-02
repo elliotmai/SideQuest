@@ -484,6 +484,10 @@ button.pack-tile:active:not(:disabled) {
   transition: color var(--dur-fast) var(--ease-out);
 }
 
+.bottom-nav-item[hidden] {
+  display: none;
+}
+
 .bottom-nav-icon {
   font-size: 1.15rem;
   line-height: 1;
@@ -2132,5 +2136,85 @@ button.ghost.on-backdrop {
 @media (min-width: 960px) {
   .page {
     max-width: 680px;
+  }
+}
+
+/* ───────── Laptop: the tab bar becomes a side rail ───────── */
+
+@media (min-width: 1024px) {
+  body:has(.bottom-nav) #root {
+    padding-left: 14rem;
+  }
+
+  .bottom-nav {
+    top: 0;
+    right: auto;
+    width: 14rem;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0.25rem;
+    padding: calc(var(--safe-top) + 1.5rem) 0.85rem 1.5rem;
+    border-top: none;
+    border-right: 1px solid var(--surface-border);
+    box-shadow: none;
+  }
+
+  .bottom-nav::before {
+    content: 'Side Quest';
+    order: -1;
+    font-family: 'Alfa Slab One', serif;
+    font-size: 1.35rem;
+    color: var(--coral-deep);
+    padding: 0 0.85rem 1.25rem;
+  }
+
+  /* The rail already names the app, so tab pages drop the duplicate bar. */
+  .topnav-tabroot {
+    display: none;
+  }
+
+  .bottom-nav [data-hive-slot] {
+    order: -2;
+    align-self: flex-start;
+    margin: 0 0 0.75rem 0.5rem;
+  }
+
+  .bottom-nav-item {
+    flex: none;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0.75rem;
+    min-height: 44px;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.98rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .bottom-nav-item:hover {
+    background: var(--coral-wash);
+    color: var(--ink);
+  }
+
+  .bottom-nav-item.active {
+    background: var(--coral-wash);
+  }
+
+  .bottom-nav-item.active .bottom-nav-icon {
+    background: none;
+    box-shadow: none;
+  }
+
+  .app-footer {
+    padding-bottom: 2rem;
+  }
+
+  .page {
+    max-width: 760px;
+  }
+}
+
+@media print {
+  body:has(.bottom-nav) #root {
+    padding-left: 0;
   }
 }
