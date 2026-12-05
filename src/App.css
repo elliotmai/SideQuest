@@ -2264,3 +2264,6 @@ button.ghost.on-backdrop {
     top: 11rem;
   }
 }
+
+/* Home header: Hive's button (inside Hive only) sits left of the brand. */
+.home-head-main { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }

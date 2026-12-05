@@ -112,9 +112,13 @@ export default function Home() {
     <div className="page home">
       <RoadScene signText="ROUTE 66" subText="Side Quest — Next Exit" />
       <header className="home-head">
-        <div>
-          <h1 className="brand">Side Quest</h1>
-          <p className="tagline">Turn any outing into a game.</p>
+        <div className="home-head-main">
+          {/* Inside Hive: Hive's button goes here and Hive drops its own bar (hive-chrome.js, loaded in index.html). */}
+          <span data-hive-slot hidden style={{ color: 'var(--ink)' }} />
+          <div>
+            <h1 className="brand">Side Quest</h1>
+            <p className="tagline">Turn any outing into a game.</p>
+          </div>
         </div>
         <button
           type="button"
