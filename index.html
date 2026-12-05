@@ -31,6 +31,12 @@
     <!-- One header inside Hive: the Hive button in the tab bar (data-hive-slot), and Hive drops its own bar. -->
     <script src="https://hive.flyingdoublemranch.com/hive-chrome.js" defer></script>
     <script>(function s(n){if(window.hiveTrack)return window.hiveTrack.start({app:'sidequest'});if(n<20)setTimeout(function(){s(n+1)},500)})(0)</script>
+    <script>
+      if (window.parent !== window) document.documentElement.classList.add('in-frame');
+    </script>
+    <style>html.in-frame { --safe-top: 0px; --safe-right: 0px; --safe-bottom: 0px; --safe-left: 0px; }</style>
+    <!-- One header inside Hive: the Hive button in the top bar slot (data-hive-slot), and Hive drops its own bar. -->
+    <script src="https://hive.flyingdoublemranch.com/hive-chrome.js" defer></script>
   </head>
   <body>
     <div id="root"></div>

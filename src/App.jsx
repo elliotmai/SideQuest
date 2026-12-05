@@ -66,6 +66,8 @@ function Shell({ children }) {
       {/* Home has its own header and the game screen has its own bar. */}
       {path !== '/' && !isGame && (
         <nav className={`topnav${isTabRoot ? ' topnav-tabroot' : ''}`}>
+          {/* Inside Hive: Hive's button goes here and Hive drops its own bar (hive-chrome.js, loaded in index.html). */}
+          <span data-hive-slot hidden style={{ color: 'var(--paper-card)' }} />
           {!isTabRoot && (
             <button type="button" onClick={goBack} className="topnav-home-link">
               &larr; Back

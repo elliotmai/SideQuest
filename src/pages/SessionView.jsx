@@ -376,6 +376,8 @@ export default function SessionView() {
     <div className="game">
       <header className="game-top">
         <div className="game-bar">
+          {/* Inside Hive: Hive's button goes here and Hive drops its own bar (hive-chrome.js, loaded in index.html). */}
+          <span data-hive-slot hidden style={{ color: 'var(--paper-card)' }} />
           <button type="button" className="icon-btn on-coral" onClick={goBack} aria-label="Back">
             <ArrowLeft size={20} strokeWidth={2.5} />
           </button>
